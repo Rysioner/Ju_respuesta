@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  max-width: 100vw; /* 🔥 evita desbordes */
+}
+
+body {
+  height: 100vh;
+  background: url('img/fondo.jpg') no-repeat center center/cover;
+  font-family: Arial, sans-serif;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* 🎨 overlay */
+#overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  transition: background 0.6s ease;
+}
+
+/* contenedor */
+#contenedor {
+  position: relative;
+  width: 90%;
+  max-width: 420px;
+  background: rgba(0,0,0,0.65);
+  padding: 20px;
+  border-radius: 16px;
+  text-align: center;
+  backdrop-filter: blur(6px);
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.fade-out {
+  opacity: 0;
+}
+
+#texto {
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+/* 🖼️ imagen con animación */
+img {
+  width: 100%;
+  border-radius: 12px;
+  margin: 10px 0;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+img.fade-out {
+  opacity: 0;
+}
+
+#opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff22;
+  color: white;
+  cursor: pointer;
+}
+
+button:active {
+  background: #ffffff44;
+}
+
+/* 🍂 hojas */
+.leaf {
+  position: fixed;
+  top: -50px;
+  font-size: 20px;
+  opacity: 0.8;
+}
+
+/* dos animaciones para más naturalidad */
+.fall-right {
+  animation: fallRight linear infinite;
+}
+
+.fall-left {
+  animation: fallLeft linear infinite;
+}
+
+@keyframes fallRight {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(110vh) translateX(50px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes fallLeft {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(110vh) translateX(-50px) rotate(-360deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="overlay"></div>
+
+<div id="contenedor">
+  <h2 id="texto"></h2>
+  <img id="imagen">
+  <div id="opciones"></div>
+</div>
+
+<script>
+const hojas = ["🍁","🍂","🍃"];
+
+// 🍂 hojas animadas
+for (let i = 0; i < 20; i++) {
+  const leaf = document.createElement("div");
+  leaf.className = "leaf " + (Math.random() > 0.5 ? "fall-right" : "fall-left");
+  leaf.innerText = hojas[Math.floor(Math.random()*3)];
+
+  leaf.style.left = Math.random()*95 + "vw";
+  leaf.style.animationDuration = (6 + Math.random()*6) + "s";
+  leaf.style.fontSize = (16 + Math.random()*20) + "px";
+
+  document.body.appendChild(leaf);
+}
+
+const overlay = document.getElementById("overlay");
+
+const estados = {
+  inicio: {
+    texto: "!Hola, Gatita! :3\nGracias por tu tiempo para ver esto que te hice!",
+    imagen: "img/saludo.jpg",
+    opciones: {
+      "Qué es esto?": "estado1"
+    }
+  },
+  estado1: {
+    texto: "Esto es un pequeño detalle para mi chica favorita\n¿cómo estás hoy, pero de verdad?",
+    imagen: "img/comoestas.jpg",
+    opciones: {
+      "bien :)": "bien",
+      "cansada": "cansada",
+      "ni idea": "rara"
+    }
+  },
+  bien: {
+    texto: "Me alegro por ti! :)\nOjalá se te sigan dando estos momentos, te los mereces",
+    imagen: "img/feliz.jpg",
+    opciones: { "seguir": "estado2" },
+    color: "rgba(255,180,100,0.15)"
+  },
+  cansada: {
+    texto: "Sí se nota que la uni y los quehaceres te tienen a mil\npero igual, lo estás haciendo bien :)",
+    imagen: "img/parati.jpg",
+    opciones: { "seguir": "estado2" },
+    color: "rgba(100,120,160,0.2)"
+  },
+  rara: {
+    texto: "Está bien, no todo tiene que tener forma todo el tiempo\neso lo voy entendiendo… y tiene su encanto :)",
+    imagen: "img/parati.jpg",
+    opciones: { "seguir": "estado2" },
+    color: "rgba(150,150,150,0.15)"
+  },
+
+  estado2: {
+    texto: "Ya lo hablamos, pero estos días he sentido cierta distancia\npero, sabes lo mucho que te quiero, no?",
+    imagen: "img/losabes.jpg",
+    opciones: {
+      "Sí! :3": "siquiero",
+      "No :c": "noquiero",
+      "No sé!": "nosequiero"
+    }
+  },
+
+  siquiero: {
+    texto: "Exacto, gatita! tú eres la persona que más quiero en el mundo :3\nte he querido, te quiero y siempre te querré!",
+    imagen: "img/siquiero.jpg",
+    opciones: {
+      "Awww :3": "estado3"
+    }
+  },
+  noquiero: {
+    texto: "QUÉ?!! Gatita! tú eres la chica más especial para mí\njamás dudes que mi cariño por ti es el más puro y sincero",
+    imagen: "img/noquiero.jpg",
+    opciones: {
+      "Siguiente": "estado3"
+    }
+  },
+  nosequiero: {
+    texto: "Puede que sea por la distancia que te comenté, pero no importa que pase!\njamás dudes que mi cariño por ti es lo más lindo que tengo :3",
+    imagen: "img/nose.jpg",
+    opciones: {
+      "Siguiente": "estado3",
+    }
+  },
+  estado3: {
+    texto: "Entiendo que a veces pienses que exagero cuando te digo que eres lo más especial para mí\npero creéme que no lo hago, yo te digo lo que siento!",
+    imagen: "img/tedigo.jpg",
+    opciones: {
+      "Siguiente": "estado4",
+    }
+  },
+  estado4: {
+    texto: "No puedo imaginar un futuro sin ti, sin quererte... me aterra de solo pensarlo.\nMi cariño por ti es tan grande que hace ver pequeño los kilómetros que nos separa!",
+    imagen: "img/sinti.jpg",
+    opciones: {
+      "Siguiente": "estado5",
+    }
+  },
+  estado5: {
+    texto: "Me gustas porque eres genuina, amable, linda, dulce, simpática, intrigante, comprensiva, auténtica, reservada, responsable, sensible, autoconsciente, espontánea, enfocada, compleja, tranquila, etc!",
+    imagen: "img/megustas.jpg",
+    opciones: {
+      "Siguiente": "estado6"
+    }
+  },
+  
+  estado6: {
+    texto: "Sé que a veces chocamos en algunas cosas, pero eso jamás hará que deje de quererte\ny de mi lado, estoy intentando mejorar en lo que me toca",
+    imagen: "img/abrazo.jpg",
+    opciones: {
+      "Siguiente": "estado7"
+    }
+  },
+
+  estado7: {
+    texto: "Yo no te veo como alguien fácil de olvidar, para nada\nmucho menos para dejar de querer. Tú ya marcaste mi vida y te quiero en ella para siempre",
+    imagen: "img/tequiero.jpg",
+    opciones: {
+      "Siguiente": "estado8"
+    }
+  },
+  estado8: {
+    texto: "Y con todo esto dicho, Judith, quiero hacerte feliz por el resto de los días.\n Yo sí te quiero para toda la vida. Ante mis ojos tú eres la única y así siempre será.",
+    imagen: "img/ju.png",
+    opciones: {
+      "Siguiente": "final"
+    }
+  },
+
+  final: {
+    texto: "Gracias por leerme :)\nRecuerda que de mi ser siempre habrá un sincero y real:\n\n!!TE QUIERO MUCHO, GATITA!!",
+    imagen: "img/despedida.jpg",
+    opciones: {}
+  }
+};
+
+let actual = "inicio";
+
+function cambiarEstado(nuevo) {
+  const cont = document.getElementById("contenedor");
+  cont.classList.add("fade-out");
+
+  setTimeout(() => {
+    actual = nuevo;
+    render();
+    cont.classList.remove("fade-out");
+  }, 300);
+}
+
+function render() {
+  const estado = estados[actual];
+
+  const texto = document.getElementById("texto");
+  const img = document.getElementById("imagen");
+
+  texto.innerText = estado.texto;
+
+  // ✨ fade imagen
+  img.classList.add("fade-out");
+
+  setTimeout(() => {
+    img.src = estado.imagen;
+    img.classList.remove("fade-out");
+  }, 150);
+
+  overlay.style.background = estado.color || "transparent";
+
+  const opcionesDiv = document.getElementById("opciones");
+  opcionesDiv.innerHTML = "";
+
+  for (let key in estado.opciones) {
+    const btn = document.createElement("button");
+    btn.innerText = key;
+    btn.onclick = () => cambiarEstado(estado.opciones[key]);
+    opcionesDiv.appendChild(btn);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
